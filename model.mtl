@@ -1,0 +1,691 @@
+newmtl _0066_Honeydew
+Ka 0.9412 1.0000 0.9412
+Kd 0.9412 1.0000 0.9412
+Ks 0.0000 0.0000 0.0000
+d 0.7020
+Tr 0.2980
+illum 1
+
+newmtl Color_H03
+Ka 0.6941 0.8039 0.8196
+Kd 0.6941 0.8039 0.8196
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl test-medicina
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/test-medicina.jpg
+
+newmtl Color_J02
+Ka 0.4275 0.1961 0.3176
+Kd 0.4275 0.1961 0.3176
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl Color_I06
+Ka 0.2314 0.2667 0.4275
+Kd 0.2314 0.2667 0.4275
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl Color_B05
+Ka 0.6863 0.2392 0.2392
+Kd 0.6863 0.2392 0.2392
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl Color_M08
+Ka 0.1176 0.1176 0.1176
+Kd 0.1176 0.1176 0.1176
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl Color_L11
+Ka 0.4667 0.1882 0.1882
+Kd 0.4667 0.1882 0.1882
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl Color_I04
+Ka 0.6863 0.7412 0.7686
+Kd 0.6863 0.7412 0.7686
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl textura-mapa
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/textura-mapa.jpg
+
+newmtl Color_J01
+Ka 0.5686 0.6863 0.6941
+Kd 0.5686 0.6863 0.6941
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl Color_K08
+Ka 0.6549 0.6549 0.6549
+Kd 0.6549 0.6549 0.6549
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl material
+Ka 1.0000 1.0000 1.0000
+Kd 1.0000 1.0000 1.0000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl Color_A04
+Ka 0.6275 0.0863 0.0941
+Kd 0.6275 0.0863 0.0941
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl _0135_DarkGray
+Ka 0.3176 0.3176 0.3176
+Kd 0.3176 0.3176 0.3176
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl __Color_I06_1
+Ka 0.2235 0.3451 0.4392
+Kd 0.2235 0.3451 0.4392
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl Color_H01
+Ka 0.8667 1.0000 1.0000
+Kd 0.8667 1.0000 1.0000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl Color_C01
+Ka 0.8196 0.7647 0.7529
+Kd 0.8196 0.7647 0.7529
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl __Color_D04_2
+Ka 1.0000 0.8000 0.1961
+Kd 1.0000 0.8000 0.1961
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl _0080_DarkCyan
+Ka 0.2392 0.2902 0.2902
+Kd 0.2392 0.2902 0.2902
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl Color_H04
+Ka 0.3412 0.6588 0.8627
+Kd 0.3412 0.6588 0.8627
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl Color_G04
+Ka 0.3765 0.6078 0.3765
+Kd 0.3765 0.6078 0.3765
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl Color_L02
+Ka 0.4784 0.4784 0.4784
+Kd 0.4784 0.4784 0.4784
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl __Color_B05_2
+Ka 0.7098 0.4941 0.1961
+Kd 0.7098 0.4941 0.1961
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl Color_D04
+Ka 0.4980 0.4627 0.4588
+Kd 0.4980 0.4627 0.4588
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl Caja-textura1-rojo
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/Caja-textura1-rojo.jpg
+
+newmtl Caja-textura2-roja
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/Caja-textura2-roja.jpg
+
+newmtl Color_J08
+Ka 0.1451 0.1765 0.3137
+Kd 0.1451 0.1765 0.3137
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl Color_I05
+Ka 0.3137 0.1922 0.3686
+Kd 0.3137 0.1922 0.3686
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl Color_I01
+Ka 0.3020 0.1843 0.3529
+Kd 0.3020 0.1843 0.3529
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl __Color_H03_1
+Ka 0.4196 0.4745 0.5412
+Kd 0.4196 0.4745 0.5412
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl Color_K04
+Ka 0.4314 0.4392 0.4353
+Kd 0.4314 0.4392 0.4353
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl Color_M05
+Ka 0.4471 0.4471 0.4471
+Kd 0.4471 0.4471 0.4471
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl monitor-1
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/monitor-1.jpg
+
+newmtl monitor-2
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/monitor-2.jpg
+
+newmtl monitor-3
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/monitor-3.jpg
+
+newmtl __Color_D04_1
+Ka 0.6392 0.5843 0.4863
+Kd 0.6392 0.5843 0.4863
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl paredes-metalicas
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/paredes-metalicas.jpg
+
+newmtl pared-almacen
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/pared-almacen.jpg
+
+newmtl TEXTURA-MURO-MEDICO
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/TEXTURA-MURO-MEDICO.jpg
+
+newmtl pared-escudos
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/pared-escudos.jpg
+
+newmtl TEXTURA-MURO
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/TEXTURA-MURO.jpg
+
+newmtl pared-cafeteria
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/pared-cafeteria.jpg
+
+newmtl Translucent_Glass_Blue
+Ka 0.0667 0.0980 0.1569
+Kd 0.0667 0.0980 0.1569
+Ks 0.0000 0.0000 0.0000
+d 0.5412
+Tr 0.4588
+illum 1
+
+newmtl TEXT-NAVEGACION
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/TEXT-NAVEGACION.jpg
+
+newmtl PISO-MEDICO
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/PISO-MEDICO.jpg
+
+newmtl motores-piso
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/motores-piso.jpg
+
+newmtl reactor-pasillo
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/reactor-pasillo.jpg
+
+newmtl separador
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/separador.jpg
+
+newmtl piso-textura-pasillos2
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/piso-textura-pasillos2.jpg
+
+newmtl piso-textura-pasillos3
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/piso-textura-pasillos3.jpg
+
+newmtl Metal_Steel_Textured_White
+Ka 0.6863 0.6863 0.6863
+Kd 0.6863 0.6863 0.6863
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl reactor-seguridad
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/reactor-seguridad.jpg
+
+newmtl piso-pasillos
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/piso-pasillos.jpg
+
+newmtl piso-textura-pasillos
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/piso-textura-pasillos.jpg
+
+newmtl piso-electrico
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/piso-electrico.jpg
+
+newmtl piso-textura-pasillos2_1
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/piso-textura-pasillos2_1.jpg
+
+newmtl Color_A08
+Ka 0.4588 0.3137 0.3490
+Kd 0.4588 0.3137 0.3490
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl piso-comunicacion
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/piso-comunicacion.jpg
+
+newmtl text-comunicacion
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/text-comunicacion.jpg
+
+newmtl pared-admin
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/pared-admin.jpg
+
+newmtl piso-textura-pasillos2_0
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/piso-textura-pasillos2_0.jpg
+
+newmtl text-comunicacion_1
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/text-comunicacion_1.jpg
+
+newmtl __Color_M07_1
+Ka 0.2275 0.2275 0.2275
+Kd 0.2275 0.2275 0.2275
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl piso-almacen
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/piso-almacen.jpg
+
+newmtl piso-pasillos_1
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/piso-pasillos_1.jpg
+
+newmtl piso-cafeteria
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/piso-cafeteria.png
+
+newmtl piso-camaras
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/piso-camaras.jpg
+
+newmtl Translucent_Glass_Gray
+Ka 0.4235 0.8863 0.8627
+Kd 0.4235 0.8863 0.8627
+Ks 0.0000 0.0000 0.0000
+d 0.3686
+Tr 0.6314
+illum 1
+
+newmtl Water_Dark_Blue
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/Water_Dark_Blue.jpg
+
+newmtl PISO-MEDICO_1
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/PISO-MEDICO_1.jpg
+
+newmtl PISO-MEDICO_2
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/PISO-MEDICO_2.jpg
+
+newmtl Color_C03
+Ka 0.7569 0.7059 0.6941
+Kd 0.7569 0.7059 0.6941
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl textu-piso-escudos
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/textu-piso-escudos.jpg
+
+newmtl textu-piso-meteoritos
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/textu-piso-meteoritos.jpg
+
+newmtl __Color_B05_1
+Ka 0.6000 0.4000 0.3647
+Kd 0.6000 0.4000 0.3647
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl Groundcover_Sand_Smooth
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/Groundcover_Sand_Smooth.jpg
+
+newmtl Color_M00
+Ka 1.0000 1.0000 1.0000
+Kd 1.0000 1.0000 1.0000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl medicina-recorte
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/medicina-recorte.png
+map_d textures/medicina-recorte.png
+
+newmtl Color_F06
+Ka 0.1608 0.5020 0.2980
+Kd 0.1608 0.5020 0.2980
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+
+newmtl stars
+Ka 0.8000 0.8000 0.8000
+Kd 0.8000 0.8000 0.8000
+Ks 0.0000 0.0000 0.0000
+d 1.0000
+Tr 0.0000
+illum 1
+map_Kd textures/stars.jpg
+

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Among Us – Web (Three.js)</title>
+  <link rel="stylesheet" href="Among_us.css" />
+
+  <!-- PeerJS (multiplayer) – klasicky script, vystaví window.Peer. Nesahat, používá js/net.js -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+
+  <!-- Three.js přes CDN importmap (povinná verze 0.160.0) -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- 3D scéna -->
+  <div id="game-container"></div>
+
+  <!-- ============ HLAVNÍ MENU ============ -->
+  <!-- ID jsou závazná pro js/ui.js – neměnit! -->
+  <div id="menu" class="overlay">
+    <div class="menu-box">
+      <h1>3D AMONG US</h1>
+      <p class="subtitle">Web edice – Three.js + PeerJS</p>
+      <div class="menu-buttons">
+        <button id="btn-single" class="btn red">SINGLE (boti)</button>
+        <button id="btn-host" class="btn cyan">HOST (multi)</button>
+      </div>
+      <div class="join-row">
+        <input id="join-code" type="text" placeholder="Kód místnosti (JOIN)" autocomplete="off" spellcheck="false" />
+        <button id="btn-join" class="btn green">JOIN</button>
+      </div>
+      <p id="host-code" class="host-code hidden">Kód místnosti: <b id="host-code-value">–</b></p>
+      <p id="menu-status" class="status"></p>
+      <div class="controls-help">
+        <p><b>WASD</b> pohyb &nbsp;•&nbsp; <b>Shift</b> sprint &nbsp;•&nbsp; <b>Myš</b> rozhled (klik = PointerLock)</p>
+        <p><b>V</b> FPP / TPP kamera &nbsp;•&nbsp; <b>E</b> kill / úkol &nbsp;•&nbsp; <b>R</b> report &nbsp;•&nbsp; <b>C</b> kamery &nbsp;•&nbsp; <b>F</b> baterka</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ HUD ============ -->
+  <div id="hud" class="hidden">
+    <div id="crosshair">+</div>
+    <div id="role-label">CREWMATE</div>
+    <div id="task-counter">Tasky: 0/0</div>
+    <div id="hint">WASD pohyb • V kamera • E akce • R report</div>
+    <div id="fps">60 FPS</div>
+  </div>
+
+  <!-- Toast zprávy (kill, report, info) -->
+  <div id="msg-toast" class="hidden"></div>
+
+  <!-- Výpadek proudu – červený nádech, zbytek řeší světla -->
+  <div id="blackout-overlay" class="hidden"></div>
+
+  <!-- ============ VOTING ============ -->
+  <div id="voting" class="overlay hidden">
+    <div class="menu-box">
+      <h2>Hlasování</h2>
+      <p id="voting-timer">30</p>
+      <div id="voting-list"></div>
+      <button id="skip-vote-btn" class="btn cyan">SKIP</button>
+    </div>
+  </div>
+
+  <!-- ============ TASK UI ============ -->
+  <div id="task-ui" class="overlay hidden">
+    <div class="menu-box">
+      <h2 id="task-title">Task</h2>
+      <div id="task-body"></div>
+      <button id="task-close" class="btn red">Zavřít [E]</button>
+    </div>
+  </div>
+
+  <!-- ============ KAMERY ============ -->
+  <div id="cams-ui" class="overlay hidden">
+    <div class="menu-box wide">
+      <h2>Bezpečnostní kamery</h2>
+      <div id="cams-grid"></div>
+      <button id="cams-close" class="btn red">Zavřít [C]</button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+    MASTER – načtení všech modulů. Pořadí: main.js PRVNÍ (tvoří
+    window.Game), ostatní se jen připojí přes window.Game.
+    Chybějící soubory ostatních rolí = jen 404 v konzoli, hra běží.
+  ============================================================ -->
+  <script type="module" src="js/main.js?v=2"></script>
+  <script type="module" src="js/map.js?v=2"></script>
+  <script type="module" src="js/player.js?v=2"></script>
+  <script type="module" src="js/game.js?v=2"></script>
+  <script type="module" src="js/bots.js?v=2"></script>
+  <script type="module" src="js/net.js?v=2"></script>
+  <script type="module" src="js/ui.js?v=2"></script>
+  <!-- !!! DOCASNE – nástroj tvorby značek. MAZAT spolu s js/marker.js -->
+  <script type="module" src="js/marker.js?v=2"></script>
+</body>
+</html>

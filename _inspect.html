@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Amongas – inspekce tasků</title>
+<style>
+  body { margin: 0; background: #0b1020; color: #e8edff; font: 14px monospace; }
+  #sheet { display: block; width: 1600px; height: 1200px; }
+  #out { display: none; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="sheet" width="1600" height="1200"></canvas>
+<pre id="out"></pre>
+<script type="module">
+import * as THREE from 'three';
+import { MTLLoader } from 'three/addons/loaders/MTLLoader.js';
+import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+
+const TASKS = [
+  [13.3, -18.8, 0.9, -0.7, 0.1, 0.7, 'garbage', 'Vyhazování listí'],
+  [42.3, -1.9, 0.8, -0.3, 1.0, 0.0, 'scan', 'Sken v MedBay'],
+  [13.9, -5.0, 0.9, 0.6, 0.6, 0.6, 'reactor', 'Stabilizuj reaktor'],
+  [11.5, 23.5, 0.9, 0.3, 0.0, -1.0, 'nav', 'Navigace můstek'],
+  [9.6, 17.2, 0.7, 0.0, 0.0, 1.0, 'shields', 'Kalibruj štíty'],
+  [-2.0, 16.3, 0.6, -0.5, 0.0, 0.9, 'wires', 'Oprav dráty'],
+  [5.9, 22.9, 0.8, 0.0, 1.0, 0.1, 'nav', 'Stáhni data'],
+  [22.7, -14.1, 0.5, 0.9, 0.0, 0.4, 'oxygen', 'Kalibruj kyslík'],
+  [-10.5, -1.4, 0.2, 0.0, 1.0, 0.0, 'wires', 'Propoj dráty'],
+  [-8.2, -3.5, 0.8, 0.0, 1.0, 0.0, 'cable', 'Natáhni dráty'],
+  [-39.8, -0.6, 0.6, 0.4, 0.9, 0.0, 'fuel', 'Odvez bedny'],
+  [-38.0, 7.3, 0.7, 0.0, 0.0, -1.0, 'nav', 'Aktualizuj mapy'],
+  [-38.1, -9.0, 0.9, 0.0, 0.0, 1.0, 'shields', 'Seřiď štíty'],
+  [-21.7, -6.5, 1.4, 0.0, -0.2, 1.0, 'cable', 'Zapoj kabeláž'],
+  [14.6, 6.4, 0.4, 0.2, 1.0, 0.0, 'scan', 'Sken nákladu'],
+  [17.2, 0.9, 0.8, 0.0, 0.0, 1.0, 'reactor', 'Restartuj reaktor'],
+  [12.9, 1.3, 0.6, 0.0, 0.8, 0.7, 'oxygen', 'Doplň kyslík'],
+  [-15.6, 9.9, 1.0, 0.0, 0.0, 1.0, 'wires', 'Vyměň pojistky'],
+  [-13.8, 9.9, 0.8, 0.0, 0.0, 1.0, 'shields', 'Vyčisti filtr'],
+  [-7.2, 3.3, 1.0, 0.0, 0.0, 1.0, 'fuel', 'Přečerpej palivo'],
+  [-8.3, 3.3, 0.8, 0.0, 0.0, 1.0, 'reactor', 'Vyrovnej reaktor'],
+  [-10.5, 3.3, 1.1, 0.0, 0.0, 1.0, 'oxygen', 'Otestuj kyslík'],
+  [-4.7, 8.3, 1.0, 0.1, 0.9, 0.4, 'cable', 'Spleť kabely'],
+  [16.8, 20.3, 1.1, -1.0, 0.0, 0.3, 'scan', 'Naskenuj vzorky'],
+  [18.5, 17.5, 0.8, 0.0, 0.0, 1.0, 'nav', 'Zkontroluj kamery'],
+  [40.0, 1.7, 0.6, -0.4, 0.8, -0.5, 'fuel', 'Dovez palivo'],
+  [17.7, -5.9, 0.4, 0.0, 0.0, 1.0, 'reactor', 'Zkalibruj reaktor'],
+  [1.2, 14.7, 1.0, 0.0, 0.0, 1.0, 'scan', 'Sken motoru'],
+];
+
+const out = document.getElementById('out');
+const sheet = document.getElementById('sheet');
+const ctx2d = sheet.getContext('2d');
+const log = (s) => { out.textContent += s + '\n'; window.__log = out.textContent; };
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(320, 200, false);
+renderer.setPixelRatio(1);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b1020);
+scene.add(new THREE.AmbientLight(0xffffff, 2.2));
+const dir = new THREE.DirectionalLight(0xffffff, 2.0);
+dir.position.set(20, 60, 30);
+scene.add(dir);
+
+const mtlLoader = new MTLLoader();
+mtlLoader.setPath('assets/mapa/');
+const materials = await mtlLoader.loadAsync('model.mtl');
+materials.preload();
+const objLoader = new OBJLoader();
+objLoader.setPath('assets/mapa/');
+objLoader.setMaterials(materials);
+const model = await objLoader.loadAsync('model.obj');
+
+// stejná normalizace jako map.js
+model.updateWorldMatrix(true, true);
+const pre = new THREE.Box3().setFromObject(model);
+const preS = pre.getSize(new THREE.Vector3());
+if (preS.y > preS.z) model.rotateX(-Math.PI / 2);
+model.updateWorldMatrix(true, true);
+const box = new THREE.Box3().setFromObject(model);
+const size = box.getSize(new THREE.Vector3());
+const s = 90 / Math.max(size.x, size.z, 0.001);
+const c = box.getCenter(new THREE.Vector3());
+model.scale.multiplyScalar(s);
+model.position.set(-c.x * s, 0, -c.z * s);
+model.updateWorldMatrix(true, true);
+scene.add(model);
+const fb = new THREE.Box3().setFromObject(model);
+const fs = fb.getSize(new THREE.Vector3());
+log('bbox ' + fb.min.x.toFixed(2) + '..' + fb.max.x.toFixed(2) + ' | y ' + fb.min.y.toFixed(2) + '..' + fb.max.y.toFixed(2) + ' | z ' + fb.min.z.toFixed(2) + '..' + fb.max.z.toFixed(2));
+log('size ' + fs.x.toFixed(1) + ' x ' + fs.y.toFixed(1) + ' x ' + fs.z.toFixed(1) + ' | scale ' + s.toFixed(3));
+
+const meshes = [];
+model.traverse((o) => { if (o && o.isMesh) meshes.push(o); });
+log('meshes ' + meshes.length);
+window.__model = model;
+
+// Bbox per material group (světové souřadnice) – identifikace místností.
+{
+  const rooms = {};
+  const v = new THREE.Vector3();
+  model.traverse((o) => {
+    if (!o || !o.isMesh || !o.geometry) return;
+    const g = o.geometry;
+    const pos = g.attributes.position;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    const groups = (g.groups && g.groups.length) ? g.groups : [{ start: 0, count: pos.count, materialIndex: 0 }];
+    for (const gr of groups) {
+      const m = mats[gr.materialIndex];
+      const name = (m && m.name) || '?';
+      if (!/^(piso|PISO|text-comunicacion|TEXT-NAVEGACION|pared-|TEXTURA-MURO|reactor-|motores-|piso-|separador|textura-mapa|Color_A08|Color_C03|Color_I04|Color_H03|Color_D04|Color_C01|Color_H04|Color_M08|Color_K08|__Color_M07_1|medicina-recorte)/.test(name)) continue;
+      const r = rooms[name] || (rooms[name] = { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity, minY: Infinity, maxY: -Infinity, tris: 0 });
+      const end = Math.min(gr.start + gr.count, pos.count);
+      for (let i = gr.start; i < end; i++) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+        if (v.x < r.minX) r.minX = v.x; if (v.x > r.maxX) r.maxX = v.x;
+        if (v.z < r.minZ) r.minZ = v.z; if (v.z > r.maxZ) r.maxZ = v.z;
+        if (v.y < r.minY) r.minY = v.y; if (v.y > r.maxY) r.maxY = v.y;
+        r.tris++;
+      }
+    }
+  });
+  window.__rooms = rooms;
+  log('ROOMS ' + JSON.stringify(rooms));
+}
+
+const ray = new THREE.Raycaster();
+function hitMatName(hit) {
+  const obj = hit.object;
+  const mats = obj.material ? (Array.isArray(obj.material) ? obj.material : [obj.material]) : [];
+  try {
+    const g = obj.geometry;
+    const fi = hit.faceIndex;
+    if (g && g.groups && g.groups.length && typeof fi === 'number') {
+      const pos = fi * 3;
+      for (const gr of g.groups) {
+        if (pos >= gr.start && pos < gr.start + gr.count) {
+          const m = mats[gr.materialIndex];
+          return (m && m.name) || '?';
+        }
+      }
+    }
+    if (hit.face && typeof hit.face.materialIndex === 'number') {
+      const m = mats[hit.face.materialIndex];
+      return (m && m.name) || '?';
+    }
+  } catch (e) { /* fallback */ }
+  return (mats[0] && mats[0].name) || obj.name || '?';
+}
+function surfaceAt(px, py, pz, nx, ny, nz) {
+  const n = new THREE.Vector3(nx, ny, nz);
+  if (n.lengthSq() < 0.01) n.set(0, 1, 0);
+  n.normalize();
+  const o = new THREE.Vector3(px, py, pz).addScaledVector(n, 1.2);
+  ray.set(o, n.clone().negate());
+  const hits = ray.intersectObjects(meshes, false);
+  return hits.length ? { mat: hitMatName(hits[0]), dist: hits[0].distance, point: hits[0].point } : null;
+}
+function floorAt(px, pz) {
+  ray.set(new THREE.Vector3(px, 6, pz), new THREE.Vector3(0, -1, 0));
+  const hits = ray.intersectObjects(meshes, false);
+  if (!hits.length) return null;
+  return { mat: hitMatName(hits[0]), y: hits[0].point.y };
+}
+
+const info = [];
+TASKS.forEach((t, i) => {
+  const [x, z, y, nx, ny, nz, icon, name] = t;
+  const hl = Math.hypot(nx, nz);
+  const ux = hl > 0.3 ? nx / hl : 0;
+  const uz = hl > 0.3 ? nz / hl : 1;
+  const sx = x + ux * 0.9;
+  const sz = z + uz * 0.9;
+  const surf = surfaceAt(x, y, z, nx, ny, nz);
+  const fl = floorAt(sx, sz);
+  const fl2 = floorAt(x, z);
+  info.push({
+    i: i + 1, name, icon,
+    x, z, y, stand: [+sx.toFixed(1), +sz.toFixed(1)],
+    surf: surf ? surf.mat : null,
+    floor: fl ? fl.mat : null,
+    floorUnderObj: fl2 ? fl2.mat : null,
+  });
+});
+log(JSON.stringify(info, null, 1));
+window.__info = info;
+
+// ---------- contact sheet ----------
+const COLS = 5, ROWS = 6, CW = 320, CH = 200;
+const persp = new THREE.PerspectiveCamera(62, CW / CH, 0.1, 300);
+const topCam = new THREE.OrthographicCamera(-fs.x / 2, fs.x / 2, fs.z / 2, -fs.z / 2, 0.1, 300);
+topCam.position.set(0, 120, 0);
+topCam.up.set(0, 0, -1);
+topCam.lookAt(0, 0, 0);
+topCam.updateMatrixWorld(true);
+
+function renderToCell(cam, col, row) {
+  renderer.setSize(CW, CH, false);
+  renderer.setViewport(0, 0, CW, CH);
+  renderer.setScissor(0, 0, CW, CH);
+  renderer.setScissorTest(false);
+  renderer.render(scene, cam);
+  ctx2d.drawImage(renderer.domElement, col * CW, row * CH, CW, CH);
+}
+
+// top-down with task markers (one extra cell, first)
+ctx2d.fillStyle = '#0b1020';
+ctx2d.fillRect(0, 0, handleW(), handleH());
+function handleW() { return sheet.width; }
+function handleH() { return sheet.height; }
+
+// draw top view into cell 0,0
+renderToCell(topCam, 0, 0);
+// overlay markers in top-down cell
+const pad = 6;
+const mapX = (wx) => pad + ((wx - fb.min.x) / fs.x) * (CW - 2 * pad);
+const mapZ = (wz) => pad + ((wz - fb.min.z) / fs.z) * (CH - 2 * pad);
+ctx2d.font = 'bold 12px monospace';
+ctx2d.textAlign = 'center';
+TASKS.forEach((t, i) => {
+  const px = mapX(t[0]), pz = mapZ(t[1]);
+  ctx2d.fillStyle = 'rgba(239,68,68,.9)';
+  ctx2d.beginPath();
+  ctx2d.arc(px, pz, 5, 0, Math.PI * 2);
+  ctx2d.fill();
+  ctx2d.fillStyle = '#fff';
+  ctx2d.fillText(String(i + 1), px, pz - 8);
+});
+ctx2d.strokeStyle = 'rgba(34,211,238,.8)';
+ctx2d.strokeRect(0.5, 0.5, CW - 1, CH - 1);
+ctx2d.fillStyle = 'rgba(34,211,238,.95)';
+ctx2d.fillRect(0, 0, 120, 18);
+ctx2d.fillStyle = '#052e36';
+ctx2d.textAlign = 'left';
+ctx2d.font = 'bold 12px monospace';
+ctx2d.fillText('TOP-DOWN + tasky', 6, 13);
+ctx2d.textAlign = 'center';
+
+// views 1..28
+for (let i = 0; i < TASKS.length; i++) {
+  const t = TASKS[i];
+  const x = t[0], z = t[1], y = t[2];
+  const hl = Math.hypot(t[3], t[5]);
+  const ux = hl > 0.3 ? t[3] / hl : 0;
+  const uz = hl > 0.3 ? t[5] / hl : 1;
+  const eye = new THREE.Vector3(x + ux * 2.0, 1.65, z + uz * 2.0);
+  const look = new THREE.Vector3(x, y, z);
+  persp.position.copy(eye);
+  persp.lookAt(look);
+  persp.updateMatrixWorld(true);
+  const col = (i + 1) % COLS;
+  const row = Math.floor((i + 1) / COLS);
+  renderToCell(persp, col, row);
+  ctx2d.textAlign = 'left';
+  ctx2d.fillStyle = 'rgba(0,0,0,.65)';
+  ctx2d.fillRect(col * CW, row * CH, CW, 18);
+  ctx2d.fillStyle = '#fff';
+  ctx2d.font = 'bold 12px monospace';
+  const sName = t[7];
+  ctx2d.fillText((i + 1) + '. ' + sName, col * CW + 5, row * CH + 13);
+  ctx2d.strokeStyle = 'rgba(148,163,184,.4)';
+  ctx2d.strokeRect(col * CW + 0.5, row * CH + 0.5, CW - 1, CH - 1);
+}
+
+window.__sheetReady = true;
+log('sheet ready');
+</script>
+</body>
+</html>

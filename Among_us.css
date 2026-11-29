@@ -1,0 +1,349 @@
+/* ============================================================
+   3D AMONG US – MASTER stylesheet
+   Vlastní: layout, menu, HUD, voting, tasky, kamery, blackout.
+   Ostatní role NESAHAT – vlastní styly řešte inline / třídami níže.
+   ============================================================ */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: #000;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #fff;
+  user-select: none;
+}
+
+#game-container { position: fixed; inset: 0; }
+#game-container canvas { display: block; width: 100%; height: 100%; }
+
+.hidden { display: none !important; }
+
+/* ---------- overlay ---------- */
+.overlay {
+  position: fixed; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, 0.72);
+  z-index: 50;
+}
+
+.menu-box {
+  background: #10131c;
+  border: 2px solid #2b3348;
+  border-radius: 14px;
+  padding: 28px 34px;
+  min-width: 340px; max-width: 92vw; max-height: 90vh;
+  overflow-y: auto;
+  text-align: center;
+  box-shadow: 0 0 40px rgba(0, 229, 255, 0.15);
+}
+.menu-box.wide { min-width: min(720px, 94vw); }
+
+.menu-box h1 {
+  font-size: 42px; letter-spacing: 4px;
+  color: #ff2d2d;
+  text-shadow: 0 0 18px rgba(255, 45, 45, 0.6);
+}
+.menu-box h2 { font-size: 26px; letter-spacing: 2px; margin-bottom: 12px; }
+.subtitle { color: #8b93a7; margin: 6px 0 18px; }
+
+/* ---------- tlačítka ---------- */
+.btn {
+  border: none; border-radius: 8px;
+  padding: 12px 22px;
+  font-size: 16px; font-weight: bold; letter-spacing: 1px;
+  cursor: pointer; color: #fff;
+  transition: transform 0.08s, filter 0.15s;
+}
+.btn:hover { filter: brightness(1.2); }
+.btn:active { transform: scale(0.96); }
+.btn.red { background: #c81e1e; }
+.btn.cyan { background: #0e7490; }
+.btn.green { background: #15803d; }
+
+.menu-buttons { display: flex; gap: 12px; justify-content: center; margin-bottom: 14px; }
+
+.join-row { display: flex; gap: 10px; justify-content: center; margin-bottom: 10px; }
+#join-code {
+  width: 200px; padding: 10px 12px;
+  border-radius: 8px; border: 1px solid #2b3348;
+  background: #0a0d14; color: #fff;
+  font-size: 15px; text-align: center; letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.host-code { color: #22d3ee; margin-top: 6px; font-size: 17px; }
+.status { color: #facc15; min-height: 22px; margin-top: 8px; font-size: 14px; }
+.controls-help { margin-top: 14px; font-size: 13px; color: #8b93a7; line-height: 1.7; }
+.controls-help b { color: #e5e7eb; }
+
+/* ---------- HUD ---------- */
+#hud { position: fixed; inset: 0; pointer-events: none; z-index: 20; }
+
+#crosshair {
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 26px; font-weight: bold;
+  color: rgba(255, 255, 255, 0.85);
+  text-shadow: 0 0 4px #000;
+}
+
+#role-label {
+  position: absolute; top: 14px; left: 16px;
+  font-size: 20px; font-weight: bold; letter-spacing: 2px;
+  padding: 6px 14px; border-radius: 8px;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid #22d3ee; color: #22d3ee;
+}
+#role-label.impostor { border-color: #ff2d2d; color: #ff2d2d; }
+
+#task-counter {
+  position: absolute; top: 14px; right: 16px;
+  font-size: 15px; padding: 6px 14px; border-radius: 8px;
+  background: rgba(0, 0, 0, 0.55); border: 1px solid #374151;
+}
+
+#hint {
+  position: absolute; bottom: 14px; left: 50%;
+  transform: translateX(-50%);
+  font-size: 13px; color: #d1d5db;
+  background: rgba(0, 0, 0, 0.55);
+  padding: 6px 16px; border-radius: 8px;
+  white-space: nowrap;
+}
+
+#fps {
+  position: absolute; bottom: 14px; right: 16px;
+  font-size: 12px; color: #6b7280;
+  background: rgba(0, 0, 0, 0.5);
+  padding: 4px 10px; border-radius: 6px;
+}
+
+/* ---------- toast ---------- */
+#msg-toast {
+  position: fixed; top: 70px; left: 50%;
+  transform: translateX(-50%);
+  background: rgba(10, 12, 20, 0.92);
+  border: 1px solid #facc15; color: #fde68a;
+  padding: 10px 22px; border-radius: 10px;
+  font-size: 16px; z-index: 40;
+}
+
+/* ---------- blackout ---------- */
+#blackout-overlay {
+  position: fixed; inset: 0; z-index: 10;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 22%, rgba(0, 0, 0, 0.93) 75%);
+}
+
+/* ---------- voting ---------- */
+#voting-list { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
+#voting-list button {
+  background: #1c2233; color: #fff;
+  border: 1px solid #2b3348; border-radius: 8px;
+  padding: 10px; font-size: 15px; cursor: pointer;
+}
+#voting-list button:hover { background: #28304a; }
+#voting-timer { font-size: 22px; color: #facc15; }
+
+/* ---------- tasky / kamery ---------- */
+#task-body { margin: 12px 0; min-height: 80px; color: #d1d5db; }
+#cams-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px; margin: 12px 0;
+}
+#cams-grid canvas, #cams-grid div.cam {
+  width: 100%; aspect-ratio: 16 / 9;
+  background: #000; border: 1px solid #2b3348; border-radius: 8px;
+}
+
+/* ============================================================
+   UI ROLE – dovytvořené prvky (js/ui.js je vytváří dynamicky,
+   protože HTML je cizí soubor a nesmí se měnit).
+   Předpona ui- / .wires- / .dl- / .cam- – ostatní role nesahat.
+   ============================================================ */
+
+/* ---------- seznam tasků (pod role-label) ---------- */
+#ui-task-list {
+  position: absolute; top: 64px; left: 16px;
+  min-width: 190px; max-width: 250px;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid #374151; border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 14px; text-align: left;
+}
+#ui-task-list .ui-task-head {
+  font-weight: bold; letter-spacing: 1px; color: #facc15;
+  margin-bottom: 4px; font-size: 13px;
+}
+#ui-task-list .ui-task { color: #e5e7eb; padding: 2px 0; }
+#ui-task-list .ui-task.done { color: #4ade80; text-decoration: line-through; }
+#ui-task-list .ui-task.none { color: #6b7280; }
+
+/* ---------- FPP / TPP indikátor ---------- */
+#ui-fpp-label {
+  position: absolute; bottom: 54px; left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px; letter-spacing: 1px; color: #22d3ee;
+  background: rgba(0, 0, 0, 0.55);
+  padding: 3px 12px; border-radius: 6px;
+  border: 1px solid #164e63;
+}
+
+/* ---------- akční tlačítka ve stylu Among Us: ikona + název + klávesa ---------- */
+#ui-action-bar {
+  position: fixed; right: 16px; bottom: 54px;
+  display: flex; flex-direction: column; gap: 12px;
+  z-index: 30;
+  pointer-events: none; /* klikají jen samotná tlačítka, okolí (i crosshair) volné */
+}
+.ui-act {
+  position: relative;
+  width: 104px; min-width: 84px; min-height: 84px;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  border: 3px solid #fff3;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px;
+  color: #fff; cursor: pointer;
+  font-weight: bold;
+  pointer-events: auto; /* zpět klikatelnost i na touch */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45), 0 0 18px rgba(0, 0, 0, 0.5), inset 0 2px 6px rgba(255, 255, 255, 0.25);
+  transition: transform 0.1s, filter 0.15s, opacity 0.2s, box-shadow 0.1s;
+}
+.ui-act:hover { transform: scale(1.08); filter: brightness(1.25); }
+.ui-act:active { transform: scale(0.92); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45), inset 0 3px 8px rgba(0, 0, 0, 0.5); }
+.ui-ico { font-size: 30px; line-height: 1; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6)); }
+.ui-name { font-size: 12px; letter-spacing: 1px; text-shadow: 0 2px 3px #000; }
+/* kbd štítek klávesy v rohu tlačítka */
+.ui-key {
+  position: absolute; top: 2px; right: 6px;
+  font-family: Consolas, monospace; font-size: 11px; font-weight: bold;
+  color: #111; background: #f8fafc;
+  border: 1px solid #94a3b8; border-bottom-width: 3px; border-radius: 5px;
+  padding: 1px 6px;
+}
+/* tmavý překryv cooldownu s odpočtem */
+.ui-cd {
+  position: absolute; inset: 0; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, 0.72);
+  font-size: 34px; font-weight: bold; color: #fff;
+}
+#ui-btn-kill { border-color: #ff2d2d; background: radial-gradient(circle at 35% 30%, #f87171, #991b1b 70%); }
+#ui-btn-report { border-color: #facc15; background: radial-gradient(circle at 35% 30%, #fde047, #854d0e 70%); }
+#ui-btn-use { border-color: #22c55e; background: radial-gradient(circle at 35% 30%, #4ade80, #14532d 70%); }
+#ui-btn-vent { border-color: #9ca3af; background: radial-gradient(circle at 35% 30%, #6b7280, #1f2937 70%); }
+#ui-btn-cams { border-color: #22d3ee; background: radial-gradient(circle at 35% 30%, #67e8f6, #155e75 70%); }
+#ui-btn-light { border-color: #f8fafc; background: radial-gradient(circle at 35% 30%, #ffffff, #64748b 70%); }
+#ui-btn-light .ui-ico { filter: grayscale(1) brightness(0.6); }
+#ui-btn-light.ui-on .ui-ico { filter: none drop-shadow(0 0 8px #fef08a); }
+#ui-btn-light.ui-on { box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45), 0 0 22px rgba(254, 240, 138, 0.8); }
+.ui-act.disabled { opacity: 0.35; filter: grayscale(0.8); }
+.ui-act.cooldown { cursor: wait; }
+.ui-act.ui-outrange { opacity: 0.45; } /* bez dosahu = poloprůhledné */
+.ui-act.ui-flash { animation: ui-flash 0.2s ease-out; }
+@keyframes ui-flash {
+  0% { transform: scale(1); filter: brightness(2.2); }
+  100% { transform: scale(1.12); filter: brightness(1); }
+}
+
+/* ---------- kill záblesk ---------- */
+#ui-kill-flash {
+  position: fixed; inset: 0; z-index: 45;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(255,0,0,0.25) 0%, rgba(180,0,0,0.55) 100%);
+  opacity: 0; transition: opacity 0.15s;
+}
+#ui-kill-flash.show { opacity: 1; }
+
+/* ---------- konec hry ---------- */
+#ui-end { z-index: 60; }
+#ui-end-title { font-size: 34px; letter-spacing: 3px; }
+#ui-end-text { margin: 10px 0 18px; font-size: 16px; }
+
+/* ---------- minihry: společné ---------- */
+.task-hint { font-size: 14px; color: #9ca3af; margin-bottom: 12px; }
+.task-progress { margin-top: 12px; font-size: 15px; color: #facc15; }
+
+/* ---------- minihra DRÁTY ---------- */
+.wires-wrap {
+  position: relative;
+  display: flex; justify-content: space-between; align-items: stretch;
+  gap: 0; margin: 8px 0;
+  min-height: 220px;
+}
+.wires-col {
+  display: flex; flex-direction: column; justify-content: space-around;
+  gap: 12px; z-index: 2;
+}
+.wires-svg {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  z-index: 1; pointer-events: none;
+}
+.wire-node {
+  width: 54px; height: 26px;
+  border: 2px solid #000; border-radius: 6px;
+  cursor: pointer; padding: 0;
+  background: #111;
+  display: flex; align-items: center; justify-content: center;
+}
+.wire-node span { display: block; width: 100%; height: 8px; border-radius: 4px; }
+.wire-red span { background: #ef4444; } .wire-red { border-color: #ef4444; }
+.wire-blue span { background: #3b82f6; } .wire-blue { border-color: #3b82f6; }
+.wire-yellow span { background: #eab308; } .wire-yellow { border-color: #eab308; }
+.wire-green span { background: #22c55e; } .wire-green { border-color: #22c55e; }
+.wire-node.sel { outline: 3px solid #fff; transform: scale(1.1); }
+.wire-node.ok { opacity: 0.45; outline: 2px solid #4ade80; cursor: default; }
+
+/* ---------- minihra DOWNLOAD ---------- */
+.dl-bar {
+  width: 100%; height: 34px;
+  background: #0a0d14; border: 1px solid #2b3348; border-radius: 8px;
+  overflow: hidden; margin: 10px 0 16px;
+}
+.dl-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, #0e7490, #22d3ee);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: bold; color: #04121a;
+  transition: width 0.1s linear;
+}
+#dl-hold { user-select: none; touch-action: none; }
+#dl-hold:active { filter: brightness(1.4); }
+
+/* ---------- kamery ---------- */
+.cam-cell {
+  background: #000; border: 1px solid #2b3348; border-radius: 8px;
+  overflow: hidden;
+}
+.cam-cell canvas { display: block; width: 100%; aspect-ratio: 16 / 9; }
+.cam-label {
+  font-size: 13px; letter-spacing: 1px; color: #f87171;
+  padding: 6px 10px; text-align: left;
+  background: #11141f;
+}
+
+/* ---------- voting: vybraný hlas ---------- */
+#voting-list button.picked {
+  background: #0e7490; border-color: #22d3ee;
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.5);
+}
+
+/* ---------- responzivita ---------- */
+@media (max-width: 700px) {
+  .menu-box { padding: 20px 18px; min-width: 0; width: 94vw; }
+  .menu-box h1 { font-size: 30px; }
+  #ui-task-list { max-width: 170px; font-size: 12px; }
+  #ui-fpp-label { display: none; }
+  /* #hint na mobilu VIDITELNÁ (nápověda + touch text), jen se zalamuje */
+  #hint { white-space: normal; text-align: center; font-size: 11px; max-width: 56vw; }
+  .ui-act { width: 88px; min-width: 84px; min-height: 84px; }
+  .ui-ico { font-size: 26px; }
+  .ui-name { font-size: 10px; }
+  .ui-key { font-size: 10px; padding: 0 5px; }
+  #ui-action-bar { bottom: 20px; right: 10px; gap: 10px; }
+}
