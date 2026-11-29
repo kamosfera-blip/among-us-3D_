@@ -776,6 +776,7 @@ function registerGame() {
   };
 
   window.Game.roomAt = function (x, z) {
+    if (objState === 'loaded') return roomAt(x, z); // OBJ mapa má vlastní místnosti
     for (const r of ROOMS) {
       if (x >= r.minX && x <= r.maxX && z >= r.minZ && z <= r.maxZ) return r.name;
     }
@@ -1076,26 +1077,7 @@ function buildVents(M, list) {
       deco(GCyl(0.05, 0.05, 0.05, 8), M.screw, v.x + sx, LIFT + 0.07, v.z + sz);
     }
   }
-  // Propojovací čáry mezi sousedními venty (viditelné jako tenké šedé linky na podlaze)
-  if (typeof VENT_CONNECTIONS !== 'undefined') {
-    VENT_CONNECTIONS.forEach((conns, i) => {
-      conns.forEach((j) => {
-        if (j <= i) return; // každé spojení jen jednou
-        const a = vents[i], b = vents[j];
-        if (!a || !b) return;
-        const dx = b.x - a.x, dz = b.z - a.z;
-        const len = Math.sqrt(dx * dx + dz * dz);
-        const line = new THREE.Mesh(
-          new THREE.BoxGeometry(len, 0.02, 0.04),
-          new THREE.MeshStandardMaterial({ color: 0x666666, roughness: 0.8, metalness: 0.2, transparent: true, opacity: 0.5 })
-        );
-        line.position.set((a.x + b.x) / 2, LIFT + 0.05, (a.z + b.z) / 2);
-        line.rotation.y = Math.atan2(dx, dz);
-        line.receiveShadow = true;
-        shipGroup.add(line);
-      });
-    });
-  }
+  // Spojení ventů se NEKRESLÍ – posádka nemá vidět, kam která díra vede.
 }
 
 // Admin stůl – displej s živou obsazeností zón (kompas 3×3) + tečky hráčů.
@@ -1614,6 +1596,44 @@ function integrateObjModel(scene, model, token) {
   if (mapReadyResolve) { mapReadyResolve('obj'); mapReadyResolve = null; }
 }
 
+// Propojení ventů se počítá z jejich polohy v modelu: každý vent vede
+// k nejbližším sousedům (max 2, do VENT_LINK_MAX m), spojení jsou oboustranná.
+// Díky tomu sedí i po přesunu ventu markerem a nikdy nevede přes celou loď.
+const VENT_LINK_MAX = 20;
+function computeVentLinks() {
+  const n = liveVents.length;
+  const links = Array.from({ length: n }, () => new Set());
+  const dist = (i, j) => Math.hypot(liveVents[i].x - liveVents[j].x, liveVents[i].z - liveVents[j].z);
+  for (let i = 0; i < n; i++) {
+    const order = [...Array(n).keys()].filter((j) => j !== i).sort((a, b) => dist(i, a) - dist(i, b));
+    for (const j of order.slice(0, 2)) {
+      if (dist(i, j) <= VENT_LINK_MAX) { links[i].add(j); links[j].add(i); }
+    }
+  }
+  VENT_CONNECTIONS.length = 0;
+  links.forEach((set) => VENT_CONNECTIONS.push([...set]));
+  console.log('[map] VENT spojení:', JSON.stringify(VENT_CONNECTIONS));
+}
+
+// Místnosti podle podlahy modelu (bbox textury podlahy po normalizaci).
+// Pořadí = priorita (menší/konkrétnější místnosti první, chodby nakonec).
+const OBJ_ROOMS = [
+  { name: 'Bezpečnost', minX: -24.7, maxX: -19.3, minZ: -6.9, maxZ: 3.9 },
+  { name: 'Reaktor', minX: -42.7, maxX: -34.2, minZ: -8.9, maxZ: 7.2 },
+  { name: 'Ošetřovna', minX: -18.2, maxX: -6.0, minZ: -10.4, maxZ: 1.0 },
+  { name: 'Elektrika', minX: -16.2, maxX: -6.1, minZ: 3.0, maxZ: 14.2 },
+  { name: 'Štíty', minX: 17.9, maxX: 27.4, minZ: 8.3, maxZ: 18.9 },
+  { name: 'Zbraně', minX: 18.0, maxX: 27.3, minZ: -19.5, maxZ: -8.9 },
+  { name: 'Sklad', minX: -6.3, maxX: 6.1, minZ: 5.4, maxZ: 24.1 },
+  { name: 'Komunikace', minX: 3.4, maxX: 17.9, minZ: 0.9, maxZ: 24.1 },
+  { name: 'Jídelna', minX: -8.5, maxX: 14.0, minZ: -24.1, maxZ: -1.9 },
+  { name: 'Motory', minX: -34.7, maxX: -25.1, minZ: -17.9, maxZ: 17.1 },
+];
+export function roomAt(x, z) {
+  for (const r of OBJ_ROOMS) if (x >= r.minX && x <= r.maxX && z >= r.minZ && z <= r.maxZ) return r.name;
+  return 'Chodba';
+}
+
 // Střed jídelny v souřadnicích hry (podlaha s texturou piso-cafeteria,
 // bbox x −8.5…14, z −24.1…−1.9 po normalizaci modelu).
 const CAFE_CENTER = { x: 2.8, z: -13.0 };
@@ -1793,6 +1813,7 @@ function resetLiveToModel(fb) {
   ];
   // Body musí být v hlavní průchozí složce (jinak kapsy/rohy mimo loď).
   relocateToMainComp();
+  computeVentLinks();
   window.Game.spawnPoints = getSpawnPoints();
   window.Game.camSpots = liveCams.map((c) => ({ ...c }));
   window.Game.mapSuggested = {
@@ -2146,6 +2167,7 @@ window.Game.map.getSpawnPoints = getSpawnPoints;
 window.Game.map.getVentPositions = getVentPositions;
 window.Game.map.getTaskPositions = getTaskPositions;
 window.Game.map.VENT_CONNECTIONS = VENT_CONNECTIONS;
+window.Game.roomAt = roomAt;
 window.Game.buildShip = window.Game.buildShip || buildShip;
 window.Game.getSpawnPoints = window.Game.getSpawnPoints || getSpawnPoints;
 window.Game.getVentPositions = window.Game.getVentPositions || getVentPositions;

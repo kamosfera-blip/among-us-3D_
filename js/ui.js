@@ -1619,13 +1619,18 @@ function openVentSelect(targets, onSelect) {
   const body = openTaskUI('Ventilace – vyber cíl');
   if (!body) { closeTaskUI(false); return; }
   body.innerHTML =
-    '<p class="task-hint">VYBER camí ventilací, kam se chceš teleportovat.</p>' +
+    '<p class="task-hint">Vyber, kam ventilací prolezeš.</p>' +
     '<div id="vent-grid" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px 0;"></div>' +
     '<button class="btn red" id="vent-cancel" style="display:block;margin:10px auto;">ZRUŠIT</button>';
   const grid = body.querySelector('#vent-grid');
   targets.forEach((t, i) => {
     const b = document.createElement('button');
-    b.textContent = 'Vent ' + (i + 1) + ' (' + Math.round(t.x) + ',' + Math.round(t.z ?? t.y ?? 0) + ')';
+    const tz = t.z ?? t.y ?? 0;
+    const room = typeof Game.roomAt === 'function' ? Game.roomAt(t.x, tz) : null;
+    // stejná místnost 2× → přidej světovou stranu, ať jde poznat, který vent
+    const same = room && targets.filter((o) => Game.roomAt(o.x, o.z ?? o.y ?? 0) === room).length > 1;
+    const side = same ? (tz < (Game.roomAt && (targets.reduce((a, o) => a + (o.z ?? 0), 0) / targets.length)) ? ' (sever)' : ' (jih)') : '';
+    b.textContent = room ? '→ ' + room + side : 'Vent ' + (i + 1) + ' (' + Math.round(t.x) + ',' + Math.round(tz) + ')';
     b.style.cssText = 'width:200px;height:52px;border-radius:8px;font-size:14px;font-weight:bold;color:#fff;background:#1c2233;border:2px solid #666;cursor:pointer;';
     b.addEventListener('click', () => {
       Sound.click();

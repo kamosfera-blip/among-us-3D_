@@ -802,10 +802,14 @@ function updateEscape(bot, b, step) {
   const d = stepTowards(bot, b, best.x, best.z, step, HUNT_SPEED + 0.4);
   if (stuckCheck(bot, b, d, step)) return;
   if (d <= 1.0) {
-    // "Prolez ventem": teleport na jiný náhodný vent
+    // "Prolez ventem": jen do PROPOJENÉHO ventu (stejná pravidla jako hráč)
+    const bi = _vents.indexOf(best);
+    const conn = Game.map && Game.map.VENT_CONNECTIONS && Game.map.VENT_CONNECTIONS[bi];
     const others = [];
-    for (let i = 0; i < _vents.length; i++) {
-      if (_vents[i] !== best) others.push(_vents[i]);
+    if (conn && conn.length) {
+      for (const j of conn) if (_vents[j]) others.push(_vents[j]);
+    } else {
+      for (let i = 0; i < _vents.length; i++) if (_vents[i] !== best) others.push(_vents[i]);
     }
     if (others.length) {
       const dest = others[(Math.random() * others.length) | 0];
