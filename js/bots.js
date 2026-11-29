@@ -638,7 +638,13 @@ function updateCrewmate(bot, b, step) {
     const t = b.target;
     if (t) faceTowards(bot, t.x, t.z);
     b.vx = 0; b.vz = 0;
-    if (b.wait <= 0) nextInQueue(bot);
+    if (b.wait <= 0) {
+      // Bot-crewmate dokončil úkol → do společného postupu posádky
+      if (t && !t.detour && !botIsImpostor(bot)) {
+        try { Game.onBotTaskDone?.(bot); } catch { /* nic */ }
+      }
+      nextInQueue(bot);
+    }
     return;
   }
 

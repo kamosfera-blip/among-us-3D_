@@ -70,11 +70,11 @@ dir.position.set(20, 60, 30);
 scene.add(dir);
 
 const mtlLoader = new MTLLoader();
-mtlLoader.setPath('assets/mapa/');
+mtlLoader.setPath('../assets/mapa/');
 const materials = await mtlLoader.loadAsync('model.mtl');
 materials.preload();
 const objLoader = new OBJLoader();
-objLoader.setPath('assets/mapa/');
+objLoader.setPath('../assets/mapa/');
 objLoader.setMaterials(materials);
 const model = await objLoader.loadAsync('model.obj');
 

@@ -208,6 +208,9 @@ function onDataHost(conn, msg) {
     if (msg.t === 'report' && typeof Game.onRemoteReport === 'function') {
       try { Game.onRemoteReport(msg); } catch (e) {}
     }
+    if (msg.t === 'task' && typeof Game.onRemoteTask === 'function') {
+      try { Game.onRemoteTask(msg); } catch (e) {}
+    }
     if (msg.t === 'chat') toast((msg.from || '?') + ': ' + msg.text, 2500);
     broadcast(msg, conn.peer);
   }
@@ -227,6 +230,8 @@ function onDataJoin(msg) {
     else { markDeadFallback(msg.victimId); toast('Kill na mapě!'); }
   } else if (msg.t === 'report') {
     if (typeof Game.onRemoteReport === 'function') { try { Game.onRemoteReport(msg); } catch (e) {} }
+  } else if (msg.t === 'task') {
+    if (typeof Game.onRemoteTask === 'function') { try { Game.onRemoteTask(msg); } catch (e) {} }
   } else if (msg.t === 'chat') {
     toast((msg.from || '?') + ': ' + msg.text, 2500);
   }

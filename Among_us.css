@@ -347,3 +347,27 @@ html, body {
   .ui-key { font-size: 10px; padding: 0 5px; }
   #ui-action-bar { bottom: 20px; right: 10px; gap: 10px; }
 }
+
+/* ---------- společný postup posádky (game.js → UI.setTeamProgress) ---------- */
+#ui-team-bar {
+  position: absolute; top: 14px; left: 50%;
+  transform: translateX(-50%);
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid #374151; border-radius: 8px;
+  padding: 6px 12px;
+}
+#ui-team-bar .ui-team-label { font-size: 12px; font-weight: bold; letter-spacing: 1px; color: #4ade80; }
+#ui-team-bar .ui-team-track {
+  width: min(320px, 40vw); height: 14px;
+  background: #0a0d14; border: 1px solid #2b3348; border-radius: 7px; overflow: hidden;
+}
+#ui-team-bar .ui-team-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, #15803d, #4ade80);
+  transition: width 0.4s ease-out;
+}
+@media (max-width: 700px) {
+  #ui-team-bar { top: 58px; }
+  #ui-team-bar .ui-team-track { width: 34vw; }
+}

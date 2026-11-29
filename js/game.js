@@ -17,7 +17,8 @@ const Game = window.Game;
 
 // ---------- Konstanty ----------
 const KILL_RANGE = 2.5;        // dosah killu (zadání)
-const TASK_RANGE = 2.6;        // dosah questů na E (zadání – stejně jako ui.js)
+const TASK_RANGE = 2.6;
+const TASKS_PER_PLAYER = 5;   // kolik úkolů dostane každý člen posádky (lidé i boti)        // dosah questů na E (zadání – stejně jako ui.js)
 const REPORT_RANGE = 3.2;      // dosah reportu mrtvoly
 const KILL_COOLDOWN = 12;      // s mezi killy jednoho impostora
 const WITNESS_RANGE = 12;      // svědek killu (normálně)
@@ -251,7 +252,15 @@ export function assignRoles(total = 6, impostors = 1) {
   // Reset UI mrtvosti z minulého kola (ui.js si drží vlastní flag)
   Game.isDead = false;
   uiHook('setDead', false);
-  // Tasky se seedují znovu každé kolo (ui.js je drží v closure – viz ensureTaskBridge)
+  // Společný postup posádky: každý crewmate má TASKS_PER_PLAYER úkolů,
+  // posádka vyhraje, když je splní všichni dohromady (lidé i boti).
+  // ui.js si podle Game.roundId vylosuje VLASTNÍ seznam úkolů lokálního hráče.
+  Game.roundId = (Game.roundId || 0) + 1;
+  Game.tasksPerPlayer = Game.tasksPerPlayer || TASKS_PER_PLAYER;
+  let crewN = 0;
+  Game.players.forEach((p) => { if (!p) return; p._tasksDone = 0; if (!isImpostor(p)) crewN++; });
+  Game.teamTasks = { total: crewN * Game.tasksPerPlayer, done: 0 };
+  uiHook('setTeamProgress', 0);
   Game._tasksSeeded = false;
   Game.tasksDone = 0;
   Game.tasksTotal = 0;
@@ -341,6 +350,7 @@ export function killPlayer(victim, killer = null, silent = false) {
 
   setAlive(v, false);
   if (k) k.killCooldown = KILL_COOLDOWN;
+  dropTasksOf(v);
 
   // Tělo polož (mesh zůstane vidět jako důkaz) + přidej značku mrtvoly
   const m = meshOf(v);
@@ -483,6 +493,38 @@ function mapTaskPoints() {
   return [];
 }
 
+// Započti splněný úkol do společného postupu posádky.
+// p = hráč (lokál, bot nebo vzdálený hráč). Impostor se nepočítá.
+export function addTeamTask(p) {
+  const tt = Game.teamTasks;
+  if (!tt || !p || isImpostor(p) || Game.state === 'ended') return false;
+  const per = Game.tasksPerPlayer || TASKS_PER_PLAYER;
+  if ((p._tasksDone || 0) >= per) return false;
+  p._tasksDone = (p._tasksDone || 0) + 1;
+  tt.done = Math.min(tt.total, tt.done + 1);
+  uiHook('setTeamProgress', tt.total ? tt.done / tt.total : 0);
+  try { checkWin(); } catch { /* nic */ }
+  return true;
+}
+
+// Mrtvý hráč už úkoly nedodělá – jeho zbytek odečti, ať je výhra posádky
+// pořád dosažitelná (jinak by stačilo zabít jednoho a tasky by nešly dokončit).
+function dropTasksOf(p) {
+  const tt = Game.teamTasks;
+  if (!tt || !p || isImpostor(p)) return;
+  const per = Game.tasksPerPlayer || TASKS_PER_PLAYER;
+  const left = Math.max(0, per - (p._tasksDone || 0));
+  p._tasksDone = per;
+  tt.total = Math.max(tt.done, tt.total - left);
+  uiHook('setTeamProgress', tt.total ? tt.done / tt.total : 0);
+}
+
+Game.onBotTaskDone = (bot) => addTeamTask(bot);
+Game.onRemoteTask = (msg) => {
+  const p = Game.players.find((x) => idOf(x) === msg?.playerId);
+  if (p) addTeamTask(p);
+};
+
 function ensureTaskBridge() {
   try {
     const UI = window.UI;
@@ -490,7 +532,7 @@ function ensureTaskBridge() {
     // Výhra za všechny tasky – ui.js ji volá z completeTask
     if (typeof Game.onAllTasksDone !== 'function') {
       Game.onAllTasksDone = function () {
-        if (Game.state === 'playing') endGame('crewmates', 'Všechny tasky hotové!');
+        // výhru za úkoly řeší checkWin přes Game.teamTasks (všichni crewmates)
       };
     }
     // Počítadlo hotových: obalíme UI.completeTask (jednou)
@@ -501,20 +543,13 @@ function ensureTaskBridge() {
         const r = orig(idx);
         if (r === true) {
           Game.tasksDone = (Game.tasksDone || 0) + 1;
-          try { checkWin(); } catch { /* nic */ }
+          addTeamTask(getLocalPlayer());
         }
         return r;
       };
     }
-    // Seed seznamu z mapy (jednou za kolo)
-    if (!Game._tasksSeeded && typeof UI.setTasks === 'function') {
-      const pts = mapTaskPoints();
-      if (pts.length) {
-        UI.setTasks(pts.map((t) => t.name || t.id || 'Task'));
-        Game.tasksTotal = pts.length;
-        Game._tasksSeeded = true;
-      }
-    }
+    // Seznam úkolů lokálního hráče losuje ui.js (podle Game.roundId).
+    if (Game._completeWrapped) Game._tasksSeeded = true;
   } catch (e) { console.warn('[game] task bridge:', e); }
 }
 
@@ -572,6 +607,8 @@ export function tryUseTask() {
   if (!me || !isAlive(me)) return false;
   const UI = window.UI;
   if (!UI || typeof UI.openTask !== 'function') return false;
+  // Crewmate: jediná pravda je ui.js (zná MŮJ seznam úkolů a indexy).
+  if (!isImpostor(me) && typeof UI.useNearestTask === 'function') return UI.useNearestTask() === true;
 
   let best = null;
   let bestD = Game.taskRange || TASK_RANGE;
@@ -1075,15 +1112,12 @@ export function checkWin() {
     endGame('impostor', 'Impostorů je stejně jako posádky.');
     return Game.winner;
   }
-  // Tasky (plní ui.js): hotovo = výhra crewmates
-  try {
-    const done = Game.tasksDone ?? Game.tasks?.done;
-    const total = Game.tasksTotal ?? Game.tasks?.total;
-    if (typeof done === 'number' && typeof total === 'number' && total > 0 && done >= total) {
-      endGame('crewmates', 'Všechny tasky hotové!');
-      return Game.winner;
-    }
-  } catch { /* ignoruj */ }
+  // Společné úkoly posádky (lidé + boti) hotové = výhra crewmates
+  const tt = Game.teamTasks;
+  if (tt && tt.total > 0 && tt.done >= tt.total) {
+    endGame('crewmates', 'Posádka splnila všechny úkoly!');
+    return Game.winner;
+  }
   return false;
 }
 
@@ -1266,7 +1300,6 @@ export function updateGame(dt) {
   Game._winT += step;
   if (Game._winT >= WIN_CHECK_EVERY) {
     Game._winT = 0;
-    syncTasksFromUI();
     if (Game.state === 'playing') checkWin();
   }
 

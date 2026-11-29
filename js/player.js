@@ -1082,13 +1082,14 @@ function ensureCameraBits() {
       const hands = new THREE.Group();
       hands.name = 'fpsHands';
       const hex = (local.userData && local.userData.color) ?? 0xff2222;
-      const gloveGeo = new THREE.CapsuleGeometry(0.07, 0.22, 6, 12);
+      // Menší a níž u okrajů obrazu – dřív zakrývaly třetinu výhledu.
+      const gloveGeo = new THREE.CapsuleGeometry(0.04, 0.14, 6, 12);
       const hL = new THREE.Mesh(gloveGeo, new THREE.MeshStandardMaterial({ color: hex, roughness: 0.55 }));
-      hL.position.set(-0.32, -0.34, -0.65);
-      hL.rotation.x = 0.6;
+      hL.position.set(-0.46, -0.42, -0.62);
+      hL.rotation.set(0.9, 0, 0.35);
       const hR = new THREE.Mesh(gloveGeo.clone(), new THREE.MeshStandardMaterial({ color: hex, roughness: 0.55 }));
-      hR.position.set(0.32, -0.34, -0.65);
-      hR.rotation.x = 0.6;
+      hR.position.set(0.46, -0.42, -0.62);
+      hR.rotation.set(0.9, 0, -0.35);
       hands.add(hL, hR);
       cam.add(hands);
       _st.fpsHands = hands;

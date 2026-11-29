@@ -90,18 +90,15 @@
   </div>
 
   <!-- ============================================================
-    MASTER – načtení všech modulů. Pořadí: main.js PRVNÍ (tvoří
-    window.Game), ostatní se jen připojí přes window.Game.
-    Chybějící soubory ostatních rolí = jen 404 v konzoli, hra běží.
+    Hra se spouští JEDINÝM modulem js/main.js – ten si sám načte
+    map/player/game/bots/net/ui. (Dřív je HTML načítalo podruhé
+    s ?v=…, takže každý modul běžel 2× a kopie si přepisovaly stav.)
   ============================================================ -->
-  <script type="module" src="js/main.js?v=2"></script>
-  <script type="module" src="js/map.js?v=2"></script>
-  <script type="module" src="js/player.js?v=2"></script>
-  <script type="module" src="js/game.js?v=2"></script>
-  <script type="module" src="js/bots.js?v=2"></script>
-  <script type="module" src="js/net.js?v=2"></script>
-  <script type="module" src="js/ui.js?v=2"></script>
-  <!-- !!! DOCASNE – nástroj tvorby značek. MAZAT spolu s js/marker.js -->
-  <script type="module" src="js/marker.js?v=2"></script>
+  <script type="module" src="js/main.js"></script>
+  <!-- Nástroj na umísťování značek úkolů (N v mapě) – načte se JEN
+       s adresou ...Among_us.html?marker, běžná hra ho nemá. -->
+  <script type="module">
+    if (new URLSearchParams(location.search).has('marker')) import('./js/marker.js');
+  </script>
 </body>
 </html>

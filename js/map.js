@@ -1744,7 +1744,8 @@ function resetLiveToModel(fb) {
   try {
     if (!(window.Game.tasksDone || 0) && window.UI &&
         typeof window.UI.setTasks === 'function') {
-      window.UI.setTasks(liveTasks.map((t) => t.name));
+      // ui.js losuje z nových bodů vlastní (krátký) seznam lokálního hráče
+      if (typeof window.UI.reseedTasks === 'function') window.UI.reseedTasks();
     }
     window.Game.tasksTotal = liveTasks.length;
   } catch (e) {}
