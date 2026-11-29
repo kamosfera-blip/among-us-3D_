@@ -59,7 +59,10 @@ js/
   bots.js          AI botů (plnění úkolů, lov, vent, hlasování)
   net.js           multiplayer přes PeerJS
   ui.js            HUD, seznam úkolů, minihry, kamery, menu, zvuky
-  marker.js        nástroj na značky (jen s ?marker)
+  editor.js        editor úkolů a ventů (jen s ?editor)
+  marker.js        starý nástroj na značky (jen s ?marker)
+data/
+  mapa.json        ÚKOLY a VENTY mapy (upravuje editor)
 assets/
   Among_Us.stl/.glb  model postavy
   mapa/model.obj + model.mtl + textures/   3D model lodi
@@ -70,17 +73,31 @@ tools/
 extras/            věci, které do hry nepatří (animovaný seriál amongus.js)
 ```
 
-## Jak přidat / upravit úkol
+## Jak přidat / upravit úkol nebo vent – EDITOR
 
-1. Spusť hru s `Among_us.html?marker`, stiskni **N** a klikni na objekt
-   v mapě – v konzoli dostaneš řádek se souřadnicemi.
-2. Vlož ho do tabulky `USER_TASKS` v `js/map.js`:
-   `[x, z, výška, nx, ny, nz, 'typ', 'Jméno úkolu']`
-3. `typ` vybírá minihru (viz `taskTypeFor` v `js/ui.js`): `wires`, `scan`,
-   `fuel`, `reactor`, `oxygen`, `garbage`, `nav`, `shields`, `cams`, `code`,
-   `sort`, `rotate`, `batteries`, `divert`, `asteroids`, `deathboard`,
-   `swipe`, `comm`, jinak `download`.
-4. Zkontroluj v `tools/_inspect.html`, že náhled míří na správný objekt.
+Úkoly a venty jsou v souboru **`data/mapa.json`** (ne v kódu).
+
+1. Spusť hru s adresou `Among_us.html?editor` a dej SINGLE.
+2. Vlevo dole je **EDITOR MAPY**. Stiskni **M** (volný kurzor).
+3. Vyber režim **🟡 Úkol** (typ minihry + název), **🔵 Vent** nebo **✕ Smazat**
+   a klikni do mapy na objekt / díru v podlaze.
+4. **Uložit a vyzkoušet** – hra se znovu načte s tvými změnami
+   (koncept je jen v tomhle prohlížeči).
+5. **Stáhnout mapa.json** – soubor nahraj na GitHub do složky `data/`
+   (přepiš starý). Teprve pak to uvidí všichni.
+6. **Zahodit koncept** vrátí verzi z `data/mapa.json`.
+
+V seznamu dole je u každé položky ➜ (teleport k ní) a ✕ (smazat).
+
+Venty se spojují samy s nejbližšími sousedy. Ruční spojení: v `mapa.json`
+nahraď `"ventLinks": "auto"` seznamem dvojic indexů ventů, např.
+`"ventLinks": [[0,1],[1,2],[3,4]]` (venty se číslují od 0 v pořadí v souboru).
+
+Typy miniher (`type`): `wires`, `download`, `comm`, `scan`, `fuel`, `reactor`,
+`oxygen`, `garbage`, `nav`, `shields`, `cams`, `code`, `sort`, `rotate`,
+`batteries`, `divert`, `asteroids`, `deathboard`, `swipe`.
+
+Názvy místností (u úkolů a ventů) jsou v `OBJ_ROOMS` v `js/map.js`.
 
 ## Jak moduly spolu mluví
 

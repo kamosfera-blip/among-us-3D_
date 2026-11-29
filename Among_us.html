@@ -95,10 +95,13 @@
     s ?v=…, takže každý modul běžel 2× a kopie si přepisovaly stav.)
   ============================================================ -->
   <script type="module" src="js/main.js"></script>
-  <!-- Nástroj na umísťování značek úkolů (N v mapě) – načte se JEN
-       s adresou ...Among_us.html?marker, běžná hra ho nemá. -->
+  <!-- Nástroje – načtou se JEN s ?editor (editor úkolů/ventů) nebo
+       ?marker (starý nástroj značek). Běžná hra je nemá. -->
   <script type="module">
-    if (new URLSearchParams(location.search).has('marker')) import('./js/marker.js');
+    const q = new URLSearchParams(location.search);
+    if (q.has('marker')) import('./js/marker.js');
+    if (q.has('editor')) import('./js/editor.js'); // editor úkolů a ventů
+
   </script>
 </body>
 </html>

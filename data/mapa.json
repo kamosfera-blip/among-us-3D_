@@ -1,0 +1,212 @@
+{
+  "_info": "Úkoly a venty mapy. Uprav ručně nebo v editoru (Among_us.html?editor). x,z = bod na objektu, y = výška, normal = směr, kterým objekt kouká ke hráči.",
+  "tasks": [
+    {
+      "type": "garbage",
+      "name": "Vyhazování listí",
+      "x": 13.3,
+      "z": -18.8,
+      "y": 0.9,
+      "normal": [-0.7, 0.1, 0.7]
+    },
+    {
+      "type": "scan",
+      "name": "Sken těla",
+      "x": 42.3,
+      "z": -1.9,
+      "y": 0.8,
+      "normal": [-0.3, 1, 0]
+    },
+    {
+      "type": "reactor",
+      "name": "Stabilizuj reaktor 1",
+      "x": 13.9,
+      "z": -5,
+      "y": 0.9,
+      "normal": [0.6, 0.6, 0.6]
+    },
+    {
+      "type": "nav",
+      "name": "Pilotování / Kurz loď",
+      "x": 11.5,
+      "z": 23.5,
+      "y": 0.9,
+      "normal": [0.3, 0, -1]
+    },
+    {
+      "type": "shields",
+      "name": "Kalibruj štíty",
+      "x": 9.6,
+      "z": 17.2,
+      "y": 0.7,
+      "normal": [0, 0, 1]
+    },
+    {
+      "type": "wires",
+      "name": "Oprav dráty (kabeláž 1)",
+      "x": -2,
+      "z": 16.3,
+      "y": 0.6,
+      "normal": [-0.5, 0, 0.9]
+    },
+    {
+      "type": "oxygen",
+      "name": "Stabilizuj kyslík 2",
+      "x": 22.7,
+      "z": -14.1,
+      "y": 0.5,
+      "normal": [0.9, 0, 0.4]
+    },
+    {
+      "type": "wires",
+      "name": "Oprav dráty (kabeláž 2)",
+      "x": -10.5,
+      "z": -1.4,
+      "y": 0.2,
+      "normal": [0, 1, 0]
+    },
+    {
+      "type": "rotate",
+      "name": "Otoč kabel",
+      "x": -8.2,
+      "z": -3.5,
+      "y": 0.8,
+      "normal": [0, 1, 0]
+    },
+    {
+      "type": "fuel",
+      "name": "Naplň kanistr",
+      "x": -39.8,
+      "z": -0.6,
+      "y": 0.6,
+      "normal": [0.4, 0.9, 0]
+    },
+    {
+      "type": "code",
+      "name": "Oprav chybu v kódu",
+      "x": -21.7,
+      "z": -6.5,
+      "y": 1.4,
+      "normal": [0, -0.2, 1]
+    },
+    {
+      "type": "sort",
+      "name": "Roztříď vzorky",
+      "x": 14.6,
+      "z": 6.4,
+      "y": 0.4,
+      "normal": [0.2, 1, 0]
+    },
+    {
+      "type": "reactor",
+      "name": "Restartuj reaktor",
+      "x": 17.2,
+      "z": 0.9,
+      "y": 0.8,
+      "normal": [0, 0, 1]
+    },
+    {
+      "type": "oxygen",
+      "name": "Stabilizuj kyslík 1",
+      "x": 12.9,
+      "z": 1.3,
+      "y": 0.6,
+      "normal": [0, 0.8, 0.7]
+    },
+    {
+      "type": "batteries",
+      "name": "Vyměň baterky",
+      "x": -15.6,
+      "z": 9.9,
+      "y": 1,
+      "normal": [0, 0, 1]
+    },
+    {
+      "type": "divert",
+      "name": "Zvyš napětí",
+      "x": -8.3,
+      "z": 3.3,
+      "y": 0.8,
+      "normal": [0, 0, 1]
+    },
+    {
+      "type": "asteroids",
+      "name": "Sestřel meteorů",
+      "x": -4.7,
+      "z": 8.3,
+      "y": 1,
+      "normal": [0.1, 0.9, 0.4]
+    },
+    {
+      "type": "deathboard",
+      "name": "Tabule kdo je mrtvej",
+      "x": 16.8,
+      "z": 20.3,
+      "y": 1.1,
+      "normal": [-1, 0, 0.3]
+    },
+    {
+      "type": "fuel",
+      "name": "Naplň kanistr (3)",
+      "x": 40,
+      "z": 1.7,
+      "y": 0.6,
+      "normal": [-0.4, 0.8, -0.5]
+    },
+    {
+      "type": "reactor",
+      "name": "Stabilizuj reaktor 2",
+      "x": 17.7,
+      "z": -5.9,
+      "y": 0.4,
+      "normal": [0, 0, 1]
+    },
+    {
+      "type": "scan",
+      "name": "Sken motoru",
+      "x": 1.2,
+      "z": 14.7,
+      "y": 1,
+      "normal": [0, 0, 1]
+    }
+  ],
+  "vents": [
+    {
+      "x": -36.7,
+      "z": 2.8
+    },
+    {
+      "x": -39.3,
+      "z": -3.7
+    },
+    {
+      "x": -20.5,
+      "z": 1.9
+    },
+    {
+      "x": -14.8,
+      "z": 4.3
+    },
+    {
+      "x": 9.1,
+      "z": 8.6
+    },
+    {
+      "x": -16.8,
+      "z": -2.5
+    },
+    {
+      "x": 12.3,
+      "z": -10.8
+    },
+    {
+      "x": 21.5,
+      "z": -18.7
+    },
+    {
+      "x": 15.6,
+      "z": -5.9
+    }
+  ],
+  "ventLinks": "auto"
+}

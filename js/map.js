@@ -76,6 +76,26 @@ const LIFT = 0.02;
 // --- OBJ model (rev.6): URL relativně k Among_us.html; textury vedle něj ---
 // Konverze z DAE přes skp_dae_to_obj.py: metry, Y_UP (rotuje konvertor), 77580 v / 91635 f.
 const OBJ_URL = 'assets/mapa/model.obj';
+
+// ---------------------------------------------------------------
+// DATA MAPY – úkoly a venty z data/mapa.json (upravuje se ručně nebo
+// v editoru Among_us.html?editor). Koncept z editoru (localStorage
+// 'mapaDraft') má přednost, aby šel hned vyzkoušet. Když soubor chybí,
+// použijí se vestavěné tabulky USER_TASKS / USER_VENTS níže.
+// ---------------------------------------------------------------
+let MAP_DATA = null;
+const mapDataPromise = (async () => {
+  try {
+    const draft = (() => { try { return localStorage.getItem('mapaDraft'); } catch (e) { return null; } })();
+    if (draft) { MAP_DATA = JSON.parse(draft); console.log('[map] data: KONCEPT z editoru (localStorage)'); return; }
+  } catch (e) { console.warn('[map] koncept z editoru je poškozený – ignoruji', e); }
+  try {
+    const r = await fetch('data/mapa.json', { cache: 'no-cache' });
+    if (r.ok) { MAP_DATA = await r.json(); console.log('[map] data: data/mapa.json'); }
+  } catch (e) { console.warn('[map] data/mapa.json nenačteno – vestavěná data', e); }
+})();
+window.Game = window.Game || {};
+window.Game.getMapData = () => MAP_DATA;
 const OBJ_MTL_URL = 'model.mtl';
 const OBJ_BASE = 'assets/mapa/';   // setPath pro MTLLoader i OBJLoader
 const OBJ_FIT_W = 90;              // uniformní škála na šířku 90 m (původní 60 × 1.5 = +50 %)
@@ -1431,6 +1451,7 @@ function loadObjModel(scene) {
     if (!model) return failObj(scene, token, 'prázdný OBJ model');
     if (token !== objToken) return; // mezitím rebuild – ignoruj
     try {
+      await mapDataPromise;
       integrateObjModel(scene, model, token);
     } catch (e) {
       failObj(scene, token, 'integrace: ' + ((e && e.message) || e));
@@ -1603,6 +1624,16 @@ const VENT_LINK_MAX = 20;
 function computeVentLinks() {
   const n = liveVents.length;
   const links = Array.from({ length: n }, () => new Set());
+  // Ruční spojení z data/mapa.json: "ventLinks": [[0,1],[1,2],…] (indexy ventů)
+  if (MAP_DATA && Array.isArray(MAP_DATA.ventLinks)) {
+    for (const [a, b] of MAP_DATA.ventLinks) {
+      if (a >= 0 && b >= 0 && a < n && b < n && a !== b) { links[a].add(b); links[b].add(a); }
+    }
+    VENT_CONNECTIONS.length = 0;
+    links.forEach((set) => VENT_CONNECTIONS.push([...set]));
+    console.log('[map] VENT spojení (ručně z mapa.json):', JSON.stringify(VENT_CONNECTIONS));
+    return;
+  }
   const dist = (i, j) => Math.hypot(liveVents[i].x - liveVents[j].x, liveVents[i].z - liveVents[j].z);
   for (let i = 0; i < n; i++) {
     const order = [...Array(n).keys()].filter((j) => j !== i).sort((a, b) => dist(i, a) - dist(i, b));
@@ -1770,12 +1801,16 @@ function resetLiveToModel(fb) {
     }
   }
   // Venty z markeru (středy oblastí + těžiště skupiny 66).
-  const vents = USER_VENTS.map(([vx, vz]) => snapFree(vx, vz));
+  const ventSrc = (MAP_DATA && Array.isArray(MAP_DATA.vents)) ? MAP_DATA.vents.map((v) => [v.x, v.z]) : USER_VENTS;
+  const vents = ventSrc.map(([vx, vz]) => snapFree(vx, vz));
   // Tasky z markeru: bod je NA něčem (terminál/zeď/stroj) – stanoviště
   // hráče je 0.9 m před plochou ve směru vodorovné normály, pak snapFree
   // a relocateToMainComp níže. yaw otáčí obrazovku ke hráči.
   const tasks = [];
-  for (const t of USER_TASKS) {
+  const taskSrc = (MAP_DATA && Array.isArray(MAP_DATA.tasks))
+    ? MAP_DATA.tasks.map((t) => [t.x, t.z, t.y ?? 1, ...(t.normal || [0, 0, 1]), t.type, t.name])
+    : USER_TASKS;
+  for (const t of taskSrc) {
     const hl = Math.hypot(t[3], t[5]);
     let sx = t[0], sz = t[1], yaw = 0, wall = null;
     if (hl > 0.3) {
@@ -1785,7 +1820,8 @@ function resetLiveToModel(fb) {
       wall = { x: t[0], y: t[2], z: t[1] };
     }
     const p = snapFree(sx, sz);
-    tasks.push({ id: t[6], name: t[7], room: 'OBJ', x: p.x, z: p.z, yaw, wall });
+    const room = roomAt(t[0], t[1]);
+    tasks.push({ id: t[6], name: t[7] + ' – ' + room, room, x: p.x, z: p.z, yaw, wall });
   }
   // Oprava světel – panel na zdi (LIGHTS_SPOT, normála +Z).
   {
