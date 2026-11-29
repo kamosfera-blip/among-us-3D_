@@ -40,6 +40,10 @@ Hra pak poběží na `https://<uživatel>.github.io/<repozitář>/`.
   Když dojde na 100 %, vyhrává posádka.
 - Zrádce vyhraje, když je zrádců stejně jako posádky.
 - Mrtvola → report → hlasování (30 s), kdo dostane nejvíc hlasů, letí ven.
+- **Nouzová schůzka:** tlačítko uprostřed jídelny (E). Každý hráč 1× za kolo,
+  15 s po startu a po hlasování nejde, při výpadku proudu nefunguje.
+  Nastavení: `EMERGENCY_*` v `js/game.js`, poloha `CAFE_CENTER` v `js/map.js`.
+- Úkoly nemají cedule – jsou přímo na objektech modelu. Zrádce je dělat nemůže.
 
 ## Struktura projektu
 

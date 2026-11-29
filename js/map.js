@@ -1597,7 +1597,10 @@ function integrateObjModel(scene, model, token) {
   // --- Venty + terminály na NOVÝCH bodech z modelu ---
   resetLiveToModel(fb);
   buildVents(M, liveVents);
-  buildTerminals(M, liveTasks.map((t) => ({ id: t.id, x: t.x, z: t.z, yaw: t.yaw, wall: t.wall })));
+  // Úkoly jsou PŘÍMO na objektech modelu (konzole, stroje) – žádné
+  // přidané cedule/terminály, aby zrádce neviděl, kde se co plní.
+  // --- Jídelna: stoly + tlačítko nouzové schůzky ---
+  buildObjCafeteria(M);
   // --- Admin stůl (displej obsazenosti) + panel opravy světel z markeru ---
   const acx = (fb.min.x + fb.max.x) / 2, acz = (fb.min.z + fb.max.z) / 2;
   buildAdminScreen(M, ADMIN_SPOT.x, ADMIN_SPOT.z,
@@ -1609,6 +1612,59 @@ function integrateObjModel(scene, model, token) {
   logObjReport(fb, fs, s, meshCount);
   mapToast('Mapa: vlastní OBJ model (' + Math.round(fs.x) + '×' + Math.round(fs.z) + ' m, ' + meshCount + ' meshů).', 3500);
   if (mapReadyResolve) { mapReadyResolve('obj'); mapReadyResolve = null; }
+}
+
+// Střed jídelny v souřadnicích hry (podlaha s texturou piso-cafeteria,
+// bbox x −8.5…14, z −24.1…−1.9 po normalizaci modelu).
+const CAFE_CENTER = { x: 2.8, z: -13.0 };
+
+// Jídelna: tlačítko nouzové schůzky uprostřed + kulaté stoly s lavicemi.
+// Všechno má kolizi (colliderBoxes čte Game.isBlocked).
+function buildObjCafeteria(M) {
+  const cx = CAFE_CENTER.x, cz = CAFE_CENTER.z;
+  const solid = (mesh) => {
+    mesh.castShadow = true; mesh.receiveShadow = true;
+    shipGroup.add(mesh);
+    mesh.updateWorldMatrix(true, false);
+    colliderBoxes.push(new THREE.Box3().setFromObject(mesh));
+    colliderMeshes.push(mesh);
+    return mesh;
+  };
+  // --- Tlačítko: podstavec, deska, červené tlačítko pod skleněným poklopem ---
+  const ped = new THREE.Mesh(GCyl(0.55, 0.7, 0.95, 20), M.console_);
+  ped.position.set(cx, 0.475, cz);
+  solid(ped);
+  deco(GCyl(0.75, 0.75, 0.08, 24), M.frame, cx, 0.99, cz);
+  const btn = deco(GCyl(0.26, 0.28, 0.14, 20), M.buttonRed, cx, 1.1, cz);
+  btn.name = 'EmergencyButton';
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+    new THREE.MeshStandardMaterial({ color: 0xbfe9ff, transparent: true, opacity: 0.28, roughness: 0.05, metalness: 0.1 }));
+  dome.position.set(cx, 1.03, cz);
+  shipGroup.add(dome);
+  // --- Stoly: kruh 6 stolů kolem tlačítka, každý s lavicí ---
+  const R = 7.0;
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
+    const x = cx + Math.cos(a) * R, z = cz + Math.sin(a) * R;
+    if (window.Game.isBlocked && window.Game.isBlocked(x, z, 1.4)) continue; // ve zdi – vynech
+    const top = new THREE.Mesh(GCyl(1.25, 1.25, 0.12, 28), M.console_);
+    top.position.set(x, 0.82, z);
+    solid(top);
+    deco(GCyl(0.14, 0.2, 0.8, 12), M.dark, x, 0.4, z);
+    // lavice do oblouku na vnější straně stolu
+    for (const off of [-0.6, 0.6]) {
+      const ba = a + off;
+      const seat = new THREE.Mesh(GBox(1.3, 0.42, 0.45), M.crate2);
+      seat.position.set(cx + Math.cos(ba) * (R + 1.75), 0.21, cz + Math.sin(ba) * (R + 1.75));
+      seat.rotation.y = -ba + Math.PI / 2;
+      solid(seat);
+    }
+    const cup = new THREE.Mesh(GCyl(0.07, 0.05, 0.16, 10), M.cup);
+    cup.position.set(x + 0.35, 0.96, z - 0.2);
+    shipGroup.add(cup);
+    deco(GBox(0.45, 0.03, 0.32), M.tray, x - 0.25, 0.89, z + 0.3);
+  }
+  window.Game.emergencySpot = { x: cx, z: cz };
 }
 
 // Mřížka bodů [x,z] přes bbox (nx × nz, odsazeno od krajů).
@@ -1717,7 +1773,14 @@ function resetLiveToModel(fb) {
     tasks.push({ id: 'lights', name: 'Oprav světla', room: 'OBJ', x: p.x, z: p.z,
       yaw: 0, wall: { x: LIGHTS_SPOT.x, y: LIGHTS_SPOT.y, z: LIGHTS_SPOT.z } });
   }
-  liveSpawns = spawns;
+  // Spawn = kruh kolem tlačítka nouzové schůzky v jídelně (začátek kola
+  // i návrat po hlasování), ostatní body z markeru zůstávají jako záloha.
+  liveSpawns = [];
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2;
+    liveSpawns.push({ x: CAFE_CENTER.x + Math.cos(a) * 3.0, z: CAFE_CENTER.z + Math.sin(a) * 3.0 });
+  }
+  if (!liveSpawns.length) liveSpawns = spawns;
   liveVents = vents;
   liveTasks = tasks;
   liveCams = [

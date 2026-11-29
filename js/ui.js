@@ -778,7 +778,7 @@ function nearestTask() {
   // Impostor může „předstírat“ u jakéhokoli terminálu, crewmate jen u svých.
   const mine = new Map();
   tasks.forEach((t, ti) => { if (!t.done) mine.set(t.spot, ti); });
-  const any = localIsImpostor();
+  const any = false; // zrádce úkoly nedělá (game.js mu je neotevře)
   let best = null, bd = 2.6;
   spots.forEach((s, i) => {
     if (!any && !mine.has(i)) return;

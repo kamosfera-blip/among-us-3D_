@@ -18,7 +18,10 @@ const Game = window.Game;
 // ---------- Konstanty ----------
 const KILL_RANGE = 2.5;        // dosah killu (zadání)
 const TASK_RANGE = 2.6;
-const TASKS_PER_PLAYER = 5;   // kolik úkolů dostane každý člen posádky (lidé i boti)        // dosah questů na E (zadání – stejně jako ui.js)
+const TASKS_PER_PLAYER = 5;
+const EMERGENCY_RANGE = 1.9;   // dosah na tlačítko nouzové schůzky (m)
+const EMERGENCY_COOLDOWN = 15; // s po startu kola / po hlasování
+const EMERGENCY_USES = 1;      // kolikrát smí jeden hráč tlačítko zmáčknout   // kolik úkolů dostane každý člen posádky (lidé i boti)        // dosah questů na E (zadání – stejně jako ui.js)
 const REPORT_RANGE = 3.2;      // dosah reportu mrtvoly
 const KILL_COOLDOWN = 12;      // s mezi killy jednoho impostora
 const WITNESS_RANGE = 12;      // svědek killu (normálně)
@@ -260,6 +263,8 @@ export function assignRoles(total = 6, impostors = 1) {
   let crewN = 0;
   Game.players.forEach((p) => { if (!p) return; p._tasksDone = 0; if (!isImpostor(p)) crewN++; });
   Game.teamTasks = { total: crewN * Game.tasksPerPlayer, done: 0 };
+  Game.players.forEach((p) => { if (p) p._emergencyLeft = EMERGENCY_USES; });
+  Game.emergencyReadyAt = EMERGENCY_COOLDOWN;
   uiHook('setTeamProgress', 0);
   Game._tasksSeeded = false;
   Game.tasksDone = 0;
@@ -320,6 +325,8 @@ export function tryKill() {
   if (taskUiOpen() || votingOpen()) return false; // E patří taskům / hlasování
   const me = getLocalPlayer();
   if (!me || !isAlive(me)) return false;
+  // U tlačítka v jídelně má E přednost (crewmate i zrádce).
+  if (nearEmergency(me)) return pressEmergency(me);
   // Crewmate: E patří taskům (ui.js E neposlouchá – most je zde).
   if (!isImpostor(me)) return tryUseTask();
   if ((me.killCooldown || 0) > 0) {
@@ -328,14 +335,39 @@ export function tryKill() {
   }
   const target = findKillTarget(me);
   if (!target) {
-    // Impostor bez oběti v dosahu: E u terminálu = fake task, jinak hláška.
-    if (tryUseTask()) return true;
+    // Zrádce úkoly dělat NEMŮŽE (jen kolem nich chodit jako alibi).
     toast('Nikdo v dosahu (2.5 m).');
     return false;
   }
   killPlayer(target, me, false);
   return true;
 }
+
+// ============================================================
+// NOUZOVÁ SCHŮZKA – tlačítko uprostřed jídelny (map.js: Game.emergencySpot)
+// ============================================================
+export function nearEmergency(p) {
+  const sp = Game.emergencySpot;
+  if (!sp || !p) return false;
+  return distXZ(p, sp) <= EMERGENCY_RANGE;
+}
+
+export function pressEmergency(p) {
+  ensureDefaults();
+  if (Game.state !== 'playing' || !p || !isAlive(p)) return false;
+  const local = p === getLocalPlayer();
+  const wait = Math.ceil((Game.emergencyReadyAt || 0) - Game.time);
+  if (wait > 0) { if (local) toast('Tlačítko půjde zmáčknout za ' + wait + ' s.'); return false; }
+  if ((p._emergencyLeft ?? EMERGENCY_USES) <= 0) {
+    if (local) toast('Nouzovou schůzku už jsi v tomhle kole svolal(a).');
+    return false;
+  }
+  if (Game.blackout) { if (local) toast('Při výpadku proudu tlačítko nefunguje!'); return false; }
+  p._emergencyLeft = (p._emergencyLeft ?? EMERGENCY_USES) - 1;
+  uiHook('sound', 'emergency');
+  return startMeeting(p, null);
+}
+Game.pressEmergency = pressEmergency;
 
 // Skutečné zabití – volá i impostor-bot a síť (silent = ze sítě, neposílat zpět).
 export function killPlayer(victim, killer = null, silent = false) {
@@ -607,8 +639,11 @@ export function tryUseTask() {
   if (!me || !isAlive(me)) return false;
   const UI = window.UI;
   if (!UI || typeof UI.openTask !== 'function') return false;
-  // Crewmate: jediná pravda je ui.js (zná MŮJ seznam úkolů a indexy).
-  if (!isImpostor(me) && typeof UI.useNearestTask === 'function') return UI.useNearestTask() === true;
+  // Tlačítko POUŽÍT (mobil) u nouzového tlačítka = svolat schůzku.
+  if (nearEmergency(me)) return pressEmergency(me);
+  // Zrádce úkoly nedělá. Crewmate: jediná pravda je ui.js (zná MŮJ seznam).
+  if (isImpostor(me)) return false;
+  if (typeof UI.useNearestTask === 'function') return UI.useNearestTask() === true;
 
   let best = null;
   let bestD = Game.taskRange || TASK_RANGE;
@@ -948,8 +983,8 @@ export function startMeeting(reporter, corpse = null, silent = false) {
   try { document.exitPointerLock?.(); } catch { /* ignoruj */ }
 
   const dead = corpse ? ' – mrtvola: ' + corpse.victimName : '';
-  toast('REPORT! Meeting svolal: ' + Game.meeting.reporterName + dead, 3500);
-  uiHook('sound', 'report');
+  toast((corpse ? 'REPORT! Schůzku svolal: ' : 'NOUZOVÁ SCHŮZKA! Svolal: ') + Game.meeting.reporterName + dead, 3500);
+  if (corpse) uiHook('sound', 'report');
   if (!silent) netSend('netSendReport', corpse ? corpse.id : 'emergency');
 
   renderVoting();
@@ -1088,6 +1123,7 @@ export function finishMeeting() {
 
   if (!checkWin()) {
     Game.state = 'playing';
+    Game.emergencyReadyAt = Game.time + EMERGENCY_COOLDOWN;
     toast('Hra pokračuje – klikni do scény pro myš.', 2500);
   }
 }
@@ -1306,7 +1342,11 @@ export function updateGame(dt) {
   // HUD hint podle role (nepřepisuj když píše ui.js task-hint – jen když hrajeme)
   if (Game.state === 'playing' && !taskUiOpen()) {
     const me = getLocalPlayer();
-    if (me && isAlive(me)) {
+    if (me && isAlive(me) && nearEmergency(me)) {
+      const wait = Math.ceil((Game.emergencyReadyAt || 0) - Game.time);
+      hint((me._emergencyLeft ?? 1) <= 0 ? 'Nouzovou schůzku už jsi použil(a)'
+        : wait > 0 ? 'Nouzové tlačítko za ' + wait + ' s' : 'E – svolat NOUZOVOU SCHŮZKU');
+    } else if (me && isAlive(me)) {
       if (isImpostor(me)) {
         const cd = Math.ceil(me.killCooldown || 0);
         hint(cd > 0 ? 'IMPOSTOR • kill za ' + cd + ' s • Q výpadek' : 'IMPOSTOR • E kill (2.5 m) • R report • Q výpadek');
